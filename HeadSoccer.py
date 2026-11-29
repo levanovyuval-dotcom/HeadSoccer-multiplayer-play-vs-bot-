@@ -9,8 +9,12 @@ import pickle
 import math
 import  Multiplayer
 
+
 WINDOW_WIDTH = 1024
 WINDOW_HEIGHT = 577
+cooldown1 = 0
+loops = 0
+cooldown2 = 0
 pygame.init()
 goal_font = pygame.font.SysFont("impact", 96)
 size = (WINDOW_WIDTH, WINDOW_HEIGHT)
@@ -279,6 +283,11 @@ if mode == 0:
     finish = True
 
 while not finish:
+    loops += 1
+    if loops >=240:
+        loops = 0
+        cooldown1 = 0
+        cooldown2 = 0
     waiting = (mode == 2 and not Multiplayer.connected)
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
@@ -298,9 +307,10 @@ while not finish:
 
                 if event.key == pygame.K_w:
                     player1.do_jump()
-                if event.key == pygame.K_s and not p1_kicking:
+                if event.key == pygame.K_s and not p1_kicking and cooldown1 < 5:
                     p1_kicking = True
                     p1_kick_timer = 0
+                    cooldown1+=1
                 if event.key == pygame.K_a:
                     if current_time - p1_last_a_click < 250:
                         p1_double = True
@@ -315,9 +325,10 @@ while not finish:
                 if mode == 1:
                     if event.key == pygame.K_UP:
                         player2.do_jump()
-                    if event.key == pygame.K_DOWN and not p2_kicking:
+                    if event.key == pygame.K_DOWN and not p2_kicking and cooldown2 < 5:
                         p2_kicking = True
                         p2_kick_timer = 0
+                        cooldown2+=1
                     if event.key == pygame.K_LEFT:
                         if current_time - p2_last_left_click < 250:
                             p2_double = True
@@ -362,9 +373,10 @@ while not finish:
 
         if ai_actions['jump']:
             player2.do_jump()
-        if ai_actions['kick'] and not p2_kicking:
+        if ai_actions['kick'] and not p2_kicking and cooldown2 < 5:
             p2_kicking = True
             p2_kick_timer = 0
+            cooldown2+=1
         if ai_actions['dash'] and not p2_double:
             p2_double = True
             p2_dash_timer = 0
@@ -382,8 +394,9 @@ while not finish:
         if remote["jump"]:
             player2.do_jump()
 
-        if remote["kick"] and not p2_kicking:
+        if remote["kick"] and not p2_kicking and cooldown2 < 5:
             p2_kicking = True
+            cooldown2 += 1
 
             p2_kick_timer = 0
 
@@ -480,11 +493,8 @@ while not finish:
 
     if score1 > 4 or score2 > 4:
         confetti()
-        mode, mp_session = select_mode()
-        if mode == 0:
-            finish = True
-        else:
-            reset_game()
+        mode = select_mode()
+        reset_game()
 
     pygame.draw.rect(screen, (0, 0, 0), (452, 10, 120, 50), border_radius=12)
     pygame.draw.rect(screen, (200, 200, 200), (452, 10, 120, 50), width=3, border_radius=12)
